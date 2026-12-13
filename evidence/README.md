@@ -16,7 +16,7 @@ Generadas por `notebooks/03_pipeline_final.ipynb` (sección 9, archivo `evidence
 | `idempotencia.csv` | Conteos antes y después de re-ejecutar todo |
 | `tamanos_rutas.csv` | Archivos, particiones y MB por tabla |
 | `cql/` | DDL y consultas generados con los parámetros de la ejecución |
-| `captura_cql_console_q2.png`, `captura_cql_console_q3.png` | Consultas ejecutadas en la CQL Console de Astra |
+| `captura_cql_console_q1.png`,`captura_cql_console_q2.png`, `captura_cql_console_q3.png`,`captura_cql_console_q4.png`,`captura_cql_console_q5.png` | Consultas ejecutadas en la CQL Console de Astra |
 
 ## Fase 2 (raíz de `evidence/`)
 
