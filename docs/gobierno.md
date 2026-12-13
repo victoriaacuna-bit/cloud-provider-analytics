@@ -1,6 +1,6 @@
 # Gobierno preliminar
 
-**Cloud Provider Analytics · versión 18/11/2026**
+**Cloud Provider Analytics · versión 13/12/2026**
 
 ## Controles de calidad
 
@@ -9,13 +9,16 @@
 | Esquemas explícitos (sin inferencia) | Bronze | Notebook 02, secciones 1 y 2 |
 | Conciliación Landing vs Bronze | Bronze | `run_summary.json` → `stream_bronze` |
 | 6 reglas de calidad con quarantine y `dq_reason` | Bronze → Silver | `quarantine_muestra.csv` |
+| Escalas de CSAT (1..5) y NPS (−100..100) | Silver | `run_summary.json` → `silver_maestros` |
+| 17 pruebas unitarias y de integración | Todas las capas | `tests_report.csv` |
+| Conciliación de filas Gold vs Cassandra | Serving | `run_summary.json` → `serving` |
 | Validación de NPS y corrección de FX | Silver | `run_summary.json` → `silver_maestros` |
 | Conciliación de costo Silver vs Gold | Gold | `run_summary.json` → `gold` |
 | Conteos antes/después de re-ejecutar | Todas las capas | `idempotencia.csv` |
 
 ## Metadatos y linaje
 
-- **Por registro:** `ingest_ts`, `source_file`, `run_id` y `ingest_date` en Bronze; `dq_reason` y `quarantine_ts` en quarantine; `unit_imputada`, `fx_corregido` y `nps_valido` en Silver; `run_id` en Cassandra.
+- **Por registro:** `ingest_ts`, `source_file`, `run_id` y `ingest_date` en Bronze; `dq_reason` y `quarantine_ts` en quarantine; `unit_imputada`, `fx_corregido`, `nps_valido` y `csat_valido` en Silver; `run_id` en Cassandra.
 - **Linaje:** cualquier fila de Cassandra se rastrea por `run_id` hasta la ejecución, y cada evento de Bronze por `source_file` hasta su archivo de Landing.
 - **Por ejecución:** log en `run_<RUN_ID>.log` y resumen en `run_summary.json`.
 
