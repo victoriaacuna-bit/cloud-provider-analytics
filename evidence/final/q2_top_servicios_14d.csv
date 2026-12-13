@@ -1,0 +1,4 @@
+cost_rank,service,cost_window_usd,window_complete
+1,analytics,282.0746,True
+2,genai,271.2743,True
+3,compute,237.477,True

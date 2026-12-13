@@ -1,0 +1,47 @@
+2026-12-13 21:06:02,889 | INFO | RUN_ID=20261213T210602Z | config=por defecto
+2026-12-13 21:06:06,921 | INFO | [batch] customers_orgs: leidas=80 escritas=80
+2026-12-13 21:06:10,311 | INFO | [batch] users: leidas=800 escritas=800
+2026-12-13 21:06:13,136 | INFO | [batch] billing_monthly: leidas=240 escritas=240
+2026-12-13 21:06:15,856 | INFO | [batch] support_tickets: leidas=1000 escritas=1000
+2026-12-13 21:06:30,344 | INFO | [stream] micro-lote 0: 3600 filas nuevas en Bronze
+2026-12-13 21:06:40,695 | INFO | [stream] micro-lote 1: 3600 filas nuevas en Bronze
+2026-12-13 21:06:47,558 | INFO | [stream] micro-lote 2: 3600 filas nuevas en Bronze
+2026-12-13 21:06:56,704 | INFO | [stream] micro-lote 3: 3600 filas nuevas en Bronze
+2026-12-13 21:07:03,667 | INFO | [stream] micro-lote 4: 3600 filas nuevas en Bronze
+2026-12-13 21:07:14,489 | INFO | [stream] micro-lote 5: 3600 filas nuevas en Bronze
+2026-12-13 21:07:26,462 | INFO | [stream] micro-lote 6: 3600 filas nuevas en Bronze
+2026-12-13 21:07:34,729 | INFO | [stream] micro-lote 7: 3600 filas nuevas en Bronze
+2026-12-13 21:07:44,223 | INFO | [stream] micro-lote 8: 3600 filas nuevas en Bronze
+2026-12-13 21:07:51,860 | INFO | [stream] micro-lote 9: 3600 filas nuevas en Bronze
+2026-12-13 21:08:01,441 | INFO | [stream] micro-lote 10: 3600 filas nuevas en Bronze
+2026-12-13 21:08:08,669 | INFO | [stream] micro-lote 11: 3600 filas nuevas en Bronze
+2026-12-13 21:54:11,547 | INFO | [serving] org_daily_usage_by_service: enviadas=11050 fallos=0
+2026-12-13 21:54:45,935 | INFO | [serving] top_services_by_org_14d: enviadas=15599 fallos=0
+2026-12-13 21:54:53,873 | INFO | [serving] tickets_daily_by_severity: enviadas=460 fallos=0
+2026-12-13 21:54:55,769 | INFO | [serving] revenue_by_org_month: enviadas=240 fallos=0
+2026-12-13 21:54:59,220 | INFO | [serving] genai_tokens_by_org_date: enviadas=1131 fallos=0
+2026-12-13 21:55:02,099 | INFO | [serving] tickets_by_org_date: enviadas=984 fallos=0
+2026-12-13 21:55:25,105 | INFO | [serving] cost_anomalies_by_org: enviadas=11050 fallos=0
+2026-12-13 21:56:43,532 | INFO | [batch] customers_orgs: leidas=80 escritas=80
+2026-12-13 21:56:45,333 | INFO | [batch] users: leidas=800 escritas=800
+2026-12-13 21:56:46,974 | INFO | [batch] billing_monthly: leidas=240 escritas=240
+2026-12-13 21:56:49,202 | INFO | [batch] support_tickets: leidas=1000 escritas=1000
+2026-12-13 21:56:53,870 | INFO | [stream] micro-lote 0: 0 filas nuevas en Bronze
+2026-12-13 21:56:56,694 | INFO | [stream] micro-lote 1: 0 filas nuevas en Bronze
+2026-12-13 21:56:59,697 | INFO | [stream] micro-lote 2: 0 filas nuevas en Bronze
+2026-12-13 21:57:04,257 | INFO | [stream] micro-lote 3: 0 filas nuevas en Bronze
+2026-12-13 21:57:07,839 | INFO | [stream] micro-lote 4: 0 filas nuevas en Bronze
+2026-12-13 21:57:10,371 | INFO | [stream] micro-lote 5: 0 filas nuevas en Bronze
+2026-12-13 21:57:12,958 | INFO | [stream] micro-lote 6: 0 filas nuevas en Bronze
+2026-12-13 21:57:15,636 | INFO | [stream] micro-lote 7: 0 filas nuevas en Bronze
+2026-12-13 21:57:19,586 | INFO | [stream] micro-lote 8: 0 filas nuevas en Bronze
+2026-12-13 21:57:23,106 | INFO | [stream] micro-lote 9: 0 filas nuevas en Bronze
+2026-12-13 21:57:25,362 | INFO | [stream] micro-lote 10: 0 filas nuevas en Bronze
+2026-12-13 21:57:28,381 | INFO | [stream] micro-lote 11: 0 filas nuevas en Bronze
+2026-12-13 21:58:39,292 | INFO | [serving] org_daily_usage_by_service: enviadas=11050 fallos=0
+2026-12-13 21:59:11,496 | INFO | [serving] top_services_by_org_14d: enviadas=15599 fallos=0
+2026-12-13 21:59:18,475 | INFO | [serving] tickets_daily_by_severity: enviadas=460 fallos=0
+2026-12-13 21:59:20,097 | INFO | [serving] revenue_by_org_month: enviadas=240 fallos=0
+2026-12-13 21:59:23,619 | INFO | [serving] genai_tokens_by_org_date: enviadas=1131 fallos=0
+2026-12-13 21:59:26,413 | INFO | [serving] tickets_by_org_date: enviadas=984 fallos=0
+2026-12-13 21:59:49,112 | INFO | [serving] cost_anomalies_by_org: enviadas=11050 fallos=0

@@ -1,0 +1,313 @@
+{
+  "run_id": "20261213T210602Z",
+  "config": {
+    "landing_relpath": "cloud_provider_challenge_dataset_v1/datalake/landing",
+    "lake_local": "/content/lake",
+    "drive_output_relpath": "datalake_output",
+    "files_per_trigger": 10,
+    "watermark_margin_hours": 1,
+    "anomaly_z": 3.5,
+    "anomaly_hist_days": 28,
+    "anomaly_min_hist": 7,
+    "top_n_window_days": 14,
+    "run_serving": true,
+    "astra_keyspace": "cloud_analytics",
+    "astra_scb_relpath": "secrets/secure-connect-cloud-provider-db.zip",
+    "astra_concurrency": 50
+  },
+  "batch_bronze": [
+    {
+      "tabla": "customers_orgs",
+      "leidas": 80,
+      "duplicados": 0,
+      "escritas": 80
+    },
+    {
+      "tabla": "users",
+      "leidas": 800,
+      "duplicados": 0,
+      "escritas": 800
+    },
+    {
+      "tabla": "billing_monthly",
+      "leidas": 240,
+      "duplicados": 0,
+      "escritas": 240
+    },
+    {
+      "tabla": "support_tickets",
+      "leidas": 1000,
+      "duplicados": 0,
+      "escritas": 1000
+    }
+  ],
+  "watermark_horas": 1441,
+  "atraso_max_horas": 1439.9,
+  "simulacion_watermark": [
+    {
+      "watermark_horas": 1,
+      "eventos_descartados": 39566,
+      "pct_perdido": 91.6
+    },
+    {
+      "watermark_horas": 24,
+      "eventos_descartados": 38935,
+      "pct_perdido": 90.1
+    },
+    {
+      "watermark_horas": 168,
+      "eventos_descartados": 34983,
+      "pct_perdido": 81.0
+    },
+    {
+      "watermark_horas": 720,
+      "eventos_descartados": 19758,
+      "pct_perdido": 45.7
+    },
+    {
+      "watermark_horas": 1441,
+      "eventos_descartados": 0,
+      "pct_perdido": 0.0
+    }
+  ],
+  "compactacion_bronze": {
+    "archivos_antes": 720,
+    "archivos_despues": 60
+  },
+  "stream_bronze": {
+    "landing": 43200,
+    "landing_event_id_distintos": 43200,
+    "bronze": 43200,
+    "bronze_event_id_distintos": 43200,
+    "descartados_tardios": 0
+  },
+  "silver_maestros": {
+    "customers": 80,
+    "nps_invalidos": 1,
+    "facturas": 240,
+    "facturas_fx_corregido": 160,
+    "tickets": 1000,
+    "csat_fuera_de_escala": 40,
+    "tickets_abiertos": 240
+  },
+  "silver_eventos": {
+    "bronze": 43200,
+    "silver": 42989,
+    "quarantine": 211,
+    "orgs_sin_maestro": 0,
+    "reglas": {
+      "event_id_nulo": 0,
+      "registro_corrupto": 0,
+      "timestamp_invalido": 0,
+      "value_no_numerico": 0,
+      "costo_negativo": 211,
+      "unit_nula_con_value": 0,
+      "units_imputadas": 2038
+    }
+  },
+  "features_filas": 11050,
+  "gold_filas": {
+    "org_daily_usage_by_service": 11050,
+    "top_services_by_org_14d": 15599,
+    "tickets_by_org_date": 984,
+    "tickets_daily_by_severity": 460,
+    "revenue_by_org_month": 240,
+    "genai_tokens_by_org_date": 1131
+  },
+  "conciliacion_costo": {
+    "silver": 148351.58,
+    "gold": 148351.58,
+    "concilia": true
+  },
+  "anomalias": {
+    "metodo": "z-score robusto con historia previa",
+    "ventana_dias": 28,
+    "min_historia": 7,
+    "umbral": 3.5,
+    "comparacion": [
+      {
+        "estado": "evaluado",
+        "dias_servicio": 9216,
+        "anomalias_historia_previa": 258,
+        "anomalias_serie_completa": 113,
+        "en_ambos": 95
+      },
+      {
+        "estado": "sin_historia",
+        "dias_servicio": 1834,
+        "anomalias_historia_previa": 0,
+        "anomalias_serie_completa": 26,
+        "en_ambos": 0
+      }
+    ]
+  },
+  "serving": [
+    {
+      "tabla": "org_daily_usage_by_service",
+      "filas_gold": 11050,
+      "enviadas": 11050,
+      "fallos": 0,
+      "filas_cassandra": 11050
+    },
+    {
+      "tabla": "top_services_by_org_14d",
+      "filas_gold": 15599,
+      "enviadas": 15599,
+      "fallos": 0,
+      "filas_cassandra": 15599
+    },
+    {
+      "tabla": "tickets_daily_by_severity",
+      "filas_gold": 460,
+      "enviadas": 460,
+      "fallos": 0,
+      "filas_cassandra": 460
+    },
+    {
+      "tabla": "revenue_by_org_month",
+      "filas_gold": 240,
+      "enviadas": 240,
+      "fallos": 0,
+      "filas_cassandra": 240
+    },
+    {
+      "tabla": "genai_tokens_by_org_date",
+      "filas_gold": 1131,
+      "enviadas": 1131,
+      "fallos": 0,
+      "filas_cassandra": 1131
+    },
+    {
+      "tabla": "tickets_by_org_date",
+      "filas_gold": 984,
+      "enviadas": 984,
+      "fallos": 0,
+      "filas_cassandra": 984
+    },
+    {
+      "tabla": "cost_anomalies_by_org",
+      "filas_gold": 11050,
+      "enviadas": 11050,
+      "fallos": 0,
+      "filas_cassandra": 11050
+    }
+  ],
+  "pruebas": {
+    "total": 17,
+    "ok": 17
+  },
+  "idempotencia": {
+    "capas": 25,
+    "iguales": 25
+  },
+  "tamanos": [
+    {
+      "tabla": "bronze/billing_monthly",
+      "archivos": 3,
+      "particiones": 3,
+      "MB": 0.024
+    },
+    {
+      "tabla": "bronze/customers_orgs",
+      "archivos": 1,
+      "particiones": 1,
+      "MB": 0.008
+    },
+    {
+      "tabla": "bronze/support_tickets",
+      "archivos": 1,
+      "particiones": 1,
+      "MB": 0.02
+    },
+    {
+      "tabla": "bronze/usage_events",
+      "archivos": 60,
+      "particiones": 60,
+      "MB": 2.916
+    },
+    {
+      "tabla": "bronze/users",
+      "archivos": 1,
+      "particiones": 1,
+      "MB": 0.025
+    },
+    {
+      "tabla": "gold/cost_anomaly_mart",
+      "archivos": 60,
+      "particiones": 60,
+      "MB": 0.552
+    },
+    {
+      "tabla": "gold/genai_tokens_by_org_date",
+      "archivos": 2,
+      "particiones": 1,
+      "MB": 0.026
+    },
+    {
+      "tabla": "gold/org_daily_usage_by_service",
+      "archivos": 60,
+      "particiones": 60,
+      "MB": 0.656
+    },
+    {
+      "tabla": "gold/revenue_by_org_month",
+      "archivos": 2,
+      "particiones": 1,
+      "MB": 0.017
+    },
+    {
+      "tabla": "gold/tickets_by_org_date",
+      "archivos": 1,
+      "particiones": 1,
+      "MB": 0.007
+    },
+    {
+      "tabla": "gold/tickets_daily_by_severity",
+      "archivos": 1,
+      "particiones": 1,
+      "MB": 0.005
+    },
+    {
+      "tabla": "gold/top_services_by_org_14d",
+      "archivos": 1,
+      "particiones": 1,
+      "MB": 0.097
+    },
+    {
+      "tabla": "quarantine/usage_events",
+      "archivos": 58,
+      "particiones": 58,
+      "MB": 0.456
+    },
+    {
+      "tabla": "silver/billing_monthly",
+      "archivos": 3,
+      "particiones": 3,
+      "MB": 0.035
+    },
+    {
+      "tabla": "silver/customers_orgs",
+      "archivos": 1,
+      "particiones": 1,
+      "MB": 0.007
+    },
+    {
+      "tabla": "silver/support_tickets",
+      "archivos": 1,
+      "particiones": 1,
+      "MB": 0.021
+    },
+    {
+      "tabla": "silver/usage_daily_features",
+      "archivos": 60,
+      "particiones": 60,
+      "MB": 0.56
+    },
+    {
+      "tabla": "silver/usage_events",
+      "archivos": 60,
+      "particiones": 60,
+      "MB": 2.655
+    }
+  ]
+}
