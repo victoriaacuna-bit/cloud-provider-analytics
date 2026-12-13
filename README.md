@@ -3,7 +3,7 @@
 **Proyecto Integrador · Minería de Datos II · ISTEA · 2.º cuatrimestre 2026**
 Profesor: Diego Mosquera · Autora: Victoria Acuña · Modalidad: individual
 
-Pipeline de datos para un proveedor de nube: ingesta batch y streaming con PySpark, Data Lake en Parquet (Landing → Bronze → Silver → Gold) y serving en Cassandra/AstraDB.
+Plataforma de datos para un proveedor de nube: ingesta batch y streaming con PySpark, Data Lake en Parquet (Landing → Bronze → Silver → Gold), detección de anomalías de costo y serving en Cassandra/AstraDB para FinOps, Soporte y Producto.
 
 ---
 
@@ -12,35 +12,35 @@ Pipeline de datos para un proveedor de nube: ingesta batch y streaming con PySpa
 | Fase | Fecha | Estado |
 |---|---|---|
 | Fase 1 · Diseño y fundación | 07/10/2026 | Entregada (v1.0) |
-| Fase 2 · Pipeline end-to-end mínimo | 18/11/2026 | **Entregada (v2.0)** |
-| Fase 3 · MVP integrado | 09/12/2026 | En curso (ver [`docs/backlog.md`](docs/backlog.md)) |
+| Fase 2 · Pipeline end-to-end mínimo | 18/11/2026 | Entregada (v2.0) |
+| Fase 3 · MVP integrado | 13/12/2026 | **Entregada (v3.0)** |
 
-## Qué hace el pipeline hoy
+## Qué resuelve
 
-| Capa | Implementado |
-|---|---|
-| Batch → Bronze | `customers_orgs`, `users` y `billing_monthly` con esquema explícito, `ingest_ts`, `source_file`, `run_id` y deduplicación por clave |
-| Streaming → Bronze | `usage_events_stream` con Structured Streaming: esquema explícito, watermark medido, `dropDuplicatesWithinWatermark(event_id)`, checkpoint y anti-join por clave natural |
-| Silver | Clientes (NPS validado), facturación (FX = 1 en USD, revenue neto) y eventos conformados, con 6 reglas de calidad, quarantine y join con clientes |
-| Features | `daily_cost_usd`, `requests`, `cpu_hours`, `storage_gb_hours`, `genai_tokens`, `carbon_kg` |
-| Gold | `org_daily_usage_by_service` (org × día × servicio) y `cost_anomaly_mart` |
-| Analítica | Z-score robusto (MAD) por organización y servicio |
-| Serving | Keyspace `cloud_analytics`, tabla query-first y 2 consultas CQL |
-| Idempotencia | Re-ejecución completa con conteos antes/después |
+Cinco consultas de negocio, respondidas desde Cassandra leyendo una sola partición cada una:
 
-### Resultados de la ejecución de referencia
+| # | Consulta | Tabla |
+|---|---|---|
+| 1 | Costos y requests diarios por organización y servicio en un rango de fechas | `org_daily_usage_by_service` |
+| 2 | Top-N servicios por costo acumulado en los últimos 14 días | `top_services_by_org_14d` |
+| 3 | Tickets críticos y tasa de SLA breach por día, últimos 30 días | `tickets_daily_by_severity` |
+| 4 | Revenue mensual con créditos e impuestos, normalizado a USD | `revenue_by_org_month` |
+| 5 | Tokens GenAI y costo estimado por día | `genai_tokens_by_org_date` |
+
+## Resultados de la ejecución de referencia
 
 | Control | Resultado |
 |---|---|
-| Eventos Landing → Bronze | 43.200 → 43.200 (0 descartados, 0 duplicados) |
-| Bronze → Silver / Quarantine | 42.989 / 211 (costo < −0,01) |
-| Unidades imputadas | 2.038 |
-| Facturas USD con FX corregido | 160 |
-| NPS fuera de rango | 1 |
-| Filas Gold `org_daily_usage_by_service` | 11.050 (costo Silver = Gold = 148.351,58 USD) |
-| Anomalías de costo | 139 (1,3 %) |
+| Eventos Landing → Bronze | 43.200 → 43.200 (0 descartados con watermark medido de 1.441 h) |
+| Bronze → Silver / Quarantine | 42.989 / 211 |
+| Correcciones de calidad | 2.038 unidades imputadas · 160 FX corregidos · 1 NPS y 40 CSAT fuera de escala |
+| Conciliación de costo Silver = Gold | 148.351,58 USD |
+| Anomalías de costo (historia previa) | 258 de 9.216 días-servicio evaluados |
+| Filas en Cassandra (7 tablas) | 40.514, iguales a Gold, 0 fallos |
+| Pruebas | 17 de 17 OK |
+| Idempotencia | 25 de 25 conteos iguales tras re-ejecutar todo |
 
-El detalle completo está en `evidence/run_summary.json`.
+Detalle completo: `evidence/final/run_summary.json`.
 
 ## Quickstart
 
@@ -58,48 +58,54 @@ El detalle completo está en `evidence/run_summary.json`.
 1. **Datos.** Copiar el dataset en Google Drive según [`data/README.md`](data/README.md).
 2. **Astra DB.** Crear una base Serverless, agregar el keyspace `cloud_analytics`, generar un Application Token (rol *Database Administrator*) y descargar el Secure Connect Bundle en `<BASE>/secrets/` de Drive.
 3. **Secretos.** En Colab, panel 🔑 *Secretos*: crear `ASTRA_TOKEN` con el token y habilitar el acceso al notebook.
-4. **Configuración.** Abrir [`notebooks/02_pipeline_end_to_end.ipynb`](notebooks/02_pipeline_end_to_end.ipynb) en Colab y revisar en la sección 0 las variables `BASE` (o la variable de entorno `CPA_BASE`) y `ASTRA_SCB`.
-5. **Ejecución.** *Entorno de ejecución → Ejecutar todas*. Tiempo aproximado: 25 minutos.
-6. **Verificación.** Comparar las salidas con la tabla de resultados de este README. La sección 7 debe mostrar `igual = True` en todas las capas.
+4. **Configuración (opcional).** Copiar [`config/pipeline_config.example.json`](config/pipeline_config.example.json) como `<BASE>/pipeline_config.json` y ajustar rutas o parámetros. Sin ese archivo se usan los valores por defecto. La ruta base se cambia con la variable de entorno `CPA_BASE`.
+5. **Ejecución.** Abrir [`notebooks/03_pipeline_final.ipynb`](notebooks/03_pipeline_final.ipynb) en Colab y usar *Entorno de ejecución → Ejecutar todas*. Tiempo aproximado: 35 minutos.
+6. **Verificación.** La sección 7 debe mostrar 17 de 17 pruebas OK y la sección 8 `igual = True` en todas las filas. La sección 9 descarga las evidencias en un `.zip`.
+
+**Modo sin Cassandra:** con `"run_serving": false` en la configuración, el pipeline corre completo hasta Gold, incluidas las pruebas y la idempotencia, sin conectarse a Astra.
 
 ### Limpieza y reinicio
 
-La sección 9 del notebook cierra las conexiones. Para empezar de cero, descomentar sus líneas: borran el lake local y los checkpoints y vacían la tabla (`TRUNCATE`). Landing nunca se modifica.
+La sección 10 cierra las conexiones. Para empezar de cero, descomentar sus líneas: borran el lake local y los checkpoints y vacían las tablas (`TRUNCATE`). Landing nunca se modifica.
 
 ### Problemas frecuentes
 
 | Síntoma | Solución |
 |---|---|
-| `No encuentro LANDING` | Revisar `BASE` en la sección 0 |
-| `No encuentro el bundle` | Revisar que el nombre del `.zip` coincida con `ASTRA_SCB` |
+| `No encuentro LANDING` | Revisar `CPA_BASE` o `landing_relpath` |
+| `No encuentro el bundle` | Revisar que el `.zip` coincida con `astra_scb_relpath` |
+| `HTTP Error 401` / `Unable to connect to the metadata service` | La base está hibernada o el bundle venció: reanudar la base en Astra (*Resume*) y descargar un bundle nuevo |
 | `Unable to load a default connection class` | `!apt-get -qq install -y libev4 libev-dev` y reinstalar `cassandra-driver` |
-| Error de autenticación en Astra | El token debe estar en el secreto `ASTRA_TOKEN` y con acceso habilitado |
+| Error de autenticación | Generar un token nuevo y actualizar el secreto `ASTRA_TOKEN` |
 
 ## Estructura del repositorio
 
 ```
 cloud-provider-analytics/
-├── README.md                Este archivo
-├── DECISIONS.md             Registro de decisiones (D-01 a D-19)
+├── README.md                 Este archivo
+├── DECISIONS.md              Decisiones D-01 a D-25
 ├── .gitignore
-├── cql/                     DDL y consultas CQL
-├── docs/                    Diseño, diagramas, gobierno y backlog
+├── config/                   Ejemplo de configuración (sin credenciales)
+├── cql/                      DDL de las 7 tablas y las consultas
+├── docs/                     Documentación técnica, arquitectura, gobierno, backlog, presentación y guion
 ├── notebooks/
-│   ├── 01_exploracion_landing.ipynb
-│   └── 02_pipeline_end_to_end.ipynb
-├── evidence/                Logs, conteos, tamaños, quarantine y consultas
-└── data/                    Instrucciones para obtener los datos
+│   ├── 01_exploracion_landing.ipynb   Fase 1: perfilado
+│   ├── 02_pipeline_end_to_end.ipynb   Fase 2: pipeline mínimo
+│   └── 03_pipeline_final.ipynb        Fase 3: MVP completo
+├── evidence/                 Evidencias de ejecución (fase 2 y final)
+└── data/                     Instrucciones para obtener los datos
 ```
 
 ## Documentación
 
 | Documento | Contenido |
 |---|---|
-| [`docs/arquitectura_v2.png`](docs/arquitectura_v2.png) | Arquitectura implementada en la fase 2 |
+| [`docs/documentacion_tecnica.md`](docs/documentacion_tecnica.md) | Arquitectura final, diccionario de datos, modelo de serving, calidad, analítica, pruebas y limitaciones |
+| [`docs/arquitectura_v3.png`](docs/arquitectura_v3.png) | Arquitectura final |
 | [`DECISIONS.md`](DECISIONS.md) | Decisiones técnicas, alternativas y trade-offs |
 | [`docs/gobierno.md`](docs/gobierno.md) | Controles, metadatos, linaje, responsabilidades y acceso |
-| [`docs/backlog.md`](docs/backlog.md) | Backlog priorizado para el MVP |
-| [`docs/diseno_entrega1.md`](docs/diseno_entrega1.md) | Documento de diseño de la fase 1 |
+| [`docs/backlog.md`](docs/backlog.md) | Estado del backlog y próximos pasos |
+| [`docs/diseno_entrega1.md`](docs/diseno_entrega1.md) | Diseño original (fase 1) |
 
 ## Seguridad
 

@@ -18,13 +18,19 @@ Cada decisión registra su contexto, la opción elegida, las alternativas consid
 | D-10 | Escala agregada para NPS | Aceptada | 07/10/2026 |
 | D-11 | Data Lake alojado en Google Drive | Reemplazada por D-16 | 18/11/2026 |
 | D-12 | Método de detección de anomalías | Aceptada | 18/11/2026 |
-| D-13 | Inclusión de impuestos en el revenue | Abierta | — |
+| D-13 | Inclusión de impuestos en el revenue | Aceptada | 13/12/2026 |
 | D-14 | Claves de las tablas de Cassandra | Aceptada | 18/11/2026 |
 | D-15 | Watermark calculado a partir del desorden medido | Aceptada | 18/11/2026 |
 | D-16 | Procesamiento local en Colab con copia a Drive | Aceptada | 18/11/2026 |
 | D-17 | Imputación de `unit` a partir de la métrica | Aceptada | 18/11/2026 |
 | D-18 | Doble capa de idempotencia en streaming | Aceptada | 18/11/2026 |
 | D-19 | Carga a Cassandra con el driver de Python | Aceptada | 18/11/2026 |
+| D-20 | Escala 1..5 para CSAT | Aceptada | 13/12/2026 |
+| D-21 | Top-N de servicios como tabla query-first propia | Aceptada | 13/12/2026 |
+| D-22 | Anomalías calculadas solo con historia previa | Aceptada (reemplaza el cálculo de D-12) | 13/12/2026 |
+| D-23 | Una tabla por consulta para las cinco consultas | Aceptada | 13/12/2026 |
+| D-24 | Compactación de Bronze y ajustes de escritura en Cassandra | Aceptada | 13/12/2026 |
+| D-25 | Configuración externalizada en archivo JSON | Aceptada | 13/12/2026 |
 
 ---
 
@@ -114,11 +120,12 @@ Cada decisión registra su contexto, la opción elegida, las alternativas consid
 - **Alternativas:** z-score clásico (sesgado por los propios picos); percentil 99 fijo (no se adapta al nivel de gasto de cada organización).
 - **Consecuencias:** 139 de 11.050 días-servicio marcados (1,3 %). Resultado en `gold/cost_anomaly_mart`. Cuando el MAD es 0 (consumo constante), no se calcula score.
 
-## D-13 · Inclusión de impuestos en el revenue *(abierta)*
+## D-13 · Inclusión de impuestos en el revenue
 
 - **Contexto:** cada factura informa por separado `subtotal`, `credits` y `taxes`, en tres monedas distintas.
-- **Propuesta:** `revenue_usd = (subtotal − credits) × fx` como revenue neto, con los impuestos informados en una columna separada. Los impuestos son montos que la empresa recauda por cuenta del fisco y no constituyen ingreso; incluirlos inflaría el revenue y distorsionaría la comparación entre organizaciones sujetas a tasas impositivas distintas.
-- **Resolución prevista:** validación con FinOps antes de implementar el mart de revenue.
+- **Decisión:** el mart `revenue_by_org_month` expone las dos lecturas, en USD: `revenue_usd = (subtotal − credits) × fx` como ingreso neto, y `total_facturado_usd = revenue_usd + taxes_usd` como importe total facturado al cliente. Los impuestos se informan en una columna propia.
+- **Alternativas:** una única cifra con impuestos incluidos, que mezcla ingreso propio con recaudación por cuenta del fisco.
+- **Consecuencias:** FinOps puede analizar ingreso y facturación sin recalcular. La consulta 4 muestra ambas columnas.
 
 ## D-14 · Claves de las tablas de Cassandra
 
@@ -161,3 +168,45 @@ Cada decisión registra su contexto, la opción elegida, las alternativas consid
 - **Decisión:** cargar Gold con `cassandra-driver`, sentencias preparadas y `execute_concurrent_with_args`, con credenciales en los Secretos de Colab.
 - **Alternativas:** Spark Cassandra Connector.
 - **Consecuencias:** carga simple y estable para ~11.000 filas. Para volúmenes mayores, el conector o `foreachBatch` distribuido es el camino (backlog).
+
+## D-20 · Escala 1..5 para CSAT
+
+- **Contexto:** el perfilado de `support_tickets` mostró `csat` con valores 0 (11), 6 (28) y 7 (1), fuera de la escala habitual de 1 a 5.
+- **Decisión:** en Silver, un CSAT fuera de 1..5 se anula y se marca con `csat_valido = false`; el ticket se conserva.
+- **Alternativas:** descartar el ticket, lo que perdería su conteo y su SLA; o recortar los valores a 1 y 5, lo que inventaría una respuesta.
+- **Consecuencias:** 40 CSAT anulados de 746 informados. Los promedios de CSAT de Gold no se distorsionan y los conteos de tickets quedan completos.
+
+## D-21 · Top-N de servicios como tabla query-first propia
+
+- **Contexto:** en la fase 2 el top-N de 14 días se calculaba en pandas a partir del resultado de la consulta 1 (observación del feedback de la fase 2).
+- **Decisión:** el mart `top_services_by_org_14d` calcula, para cada organización y cada fecha de corte, el costo de los 14 días de calendario previos por servicio y lo rankea. En Cassandra: `PRIMARY KEY ((org_id, as_of_date), cost_rank)`, de modo que la consulta es `... WHERE org_id = ? AND as_of_date = ? LIMIT N`.
+- **Alternativas:** calcular en el cliente (fase 2); una partición por organización con clustering por fecha y costo, que haría crecer la partición sin límite.
+- **Consecuencias:** 15.599 filas; cada consulta lee una partición de como máximo 6 filas. Se completa un calendario con costo 0 en los días sin uso para que la ventana sea de días reales, y `window_complete` indica si la fecha de corte ya tiene 14 días de historia. El resultado coincide con el cálculo de la fase 2 (analytics 282,07 · genai 271,27 · compute 237,48 USD para `org_53lc58dr`).
+
+## D-22 · Anomalías calculadas solo con historia previa
+
+- **Contexto:** el método de D-12 usaba la mediana y el MAD de toda la serie, por lo que el puntaje de un día dependía de días futuros (observación del feedback de la fase 2).
+- **Decisión:** para cada org, servicio y día, la referencia son los costos de los 28 días de calendario anteriores (sin incluir el día). Se exigen al menos 7 observaciones previas; con menos, el día queda como `sin_historia`. Se mantiene `z = 0,6745 × (costo − mediana) / MAD` con umbral 3,5. Mediana y MAD se calculan con funciones de arrays de Spark, sin UDFs.
+- **Alternativas:** serie completa (D-12), que no es reproducible en operación; ventana expansiva con toda la historia, que reacciona más lento a cambios de nivel.
+- **Consecuencias:** 9.216 días-servicio evaluados y 1.834 sin historia. 258 anomalías contra 113 del método anterior, con 95 en común (84 % de las anteriores). Una prueba unitaria verifica que un pico posterior no cambia puntajes anteriores. Limitación: con pocas observaciones muy parejas el MAD es muy chico y el puntaje se infla; se propone un piso para el MAD (backlog).
+
+## D-23 · Una tabla por consulta para las cinco consultas
+
+- **Contexto:** las cinco consultas de negocio filtran por claves distintas (organización, organización y fecha de corte, severidad).
+- **Decisión:** siete tablas, una por consulta más dos de detalle: `org_daily_usage_by_service`, `top_services_by_org_14d`, `tickets_daily_by_severity` (`((severity), date DESC)`), `revenue_by_org_month` (`((org_id), month DESC)`), `genai_tokens_by_org_date` (`((org_id), date DESC)`), `tickets_by_org_date` y `cost_anomalies_by_org`. `tickets_daily_by_severity` incluye todos los días del período, con 0 tickets cuando no hubo, para que la evolución diaria no tenga huecos.
+- **Alternativas:** menos tablas con índices secundarios o `ALLOW FILTERING`, que recorren varias particiones.
+- **Consecuencias:** cada consulta lee una sola partición. Los datos se duplican entre tablas de forma deliberada (40.514 filas en total).
+
+## D-24 · Compactación de Bronze y ajustes de escritura en Cassandra
+
+- **Contexto:** cada micro-lote escribía un archivo por día en Bronze (unos 720 archivos chicos para 60 particiones). En Cassandra, la fase 2 mostraba advertencias por `USE keyspace` y por negociación de protocolo, y los nulos generan tombstones.
+- **Decisión:** al terminar el stream, Bronze se reescribe con un archivo por partición. En Cassandra, las tablas se califican con el keyspace, el protocolo se fija en v4 y los valores nulos se envían como *unset*.
+- **Alternativas:** compactar solo en Silver; aceptar los archivos chicos.
+- **Consecuencias:** 60 archivos en Bronze y lecturas más rápidas. Con *unset*, si un valor pasara de dato a nulo en una recarga, conservaría el valor anterior; con los datos actuales no ocurre.
+
+## D-25 · Configuración externalizada en archivo JSON
+
+- **Contexto:** la fase 2 tenía los parámetros en una celda del notebook.
+- **Decisión:** el notebook lee `pipeline_config.json` desde la carpeta del proyecto (o la ruta de `CPA_CONFIG`) y usa valores por defecto si no existe. El repositorio incluye `config/pipeline_config.example.json`, sin credenciales.
+- **Alternativas:** variables de entorno sueltas.
+- **Consecuencias:** umbrales, ventanas, rutas y el modo sin Cassandra (`run_serving: false`, usado para pruebas locales) se cambian sin tocar código.
