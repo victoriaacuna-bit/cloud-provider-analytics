@@ -1,0 +1,15 @@
+{
+  "landing_relpath": "cloud_provider_challenge_dataset_v1/datalake/landing",
+  "lake_local": "/content/lake",
+  "drive_output_relpath": "datalake_output",
+  "files_per_trigger": 10,
+  "watermark_margin_hours": 1,
+  "anomaly_z": 3.5,
+  "anomaly_hist_days": 28,
+  "anomaly_min_hist": 7,
+  "top_n_window_days": 14,
+  "run_serving": true,
+  "astra_keyspace": "cloud_analytics",
+  "astra_scb_relpath": "secrets/secure-connect-cloud-provider-db.zip",
+  "astra_concurrency": 50
+}
