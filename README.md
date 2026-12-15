@@ -15,6 +15,11 @@ Plataforma de datos para un proveedor de nube: ingesta batch y streaming con PyS
 | Fase 2 · Pipeline end-to-end mínimo | 18/11/2026 | Entregada (v2.0) |
 | Fase 3 · MVP integrado | 13/12/2026 | **Entregada (v3.0)** |
 
+## Video y presentación
+
+- **Video explicativo:** [ver en Google Drive](https://drive.google.com/file/d/16WGahXhTPsJBbH7Pea2YEflzYlwPj_lc/view?usp=drive_link)
+- **Presentación ejecutiva:** [`docs/Presentacion_final.pdf`](docs/Presentacion_final.pdf)
+
 ## Qué resuelve
 
 Cinco consultas de negocio, respondidas desde Cassandra leyendo una sola partición cada una:
@@ -87,7 +92,7 @@ cloud-provider-analytics/
 ├── .gitignore
 ├── config/                   Ejemplo de configuración (sin credenciales)
 ├── cql/                      DDL de las 7 tablas y las consultas
-├── docs/                     Documentación técnica, arquitectura, gobierno, backlog, presentación y guion
+├── docs/                     Documentación técnica, arquitectura, gobierno, backlog y presentación.
 ├── notebooks/
 │   ├── 01_exploracion_landing.ipynb   Fase 1: perfilado
 │   ├── 02_pipeline_end_to_end.ipynb   Fase 2: pipeline mínimo
