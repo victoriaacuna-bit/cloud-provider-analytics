@@ -1,5 +1,0 @@
-2026-12-13 20:54:10,135 | INFO | RUN_ID=20261213T205409Z | config=por defecto
-2026-12-13 21:04:57,307 | INFO | [batch] customers_orgs: leidas=80 escritas=80
-2026-12-13 21:05:00,896 | INFO | [batch] users: leidas=800 escritas=800
-2026-12-13 21:05:03,246 | INFO | [batch] billing_monthly: leidas=240 escritas=240
-2026-12-13 21:05:05,284 | INFO | [batch] support_tickets: leidas=1000 escritas=1000
